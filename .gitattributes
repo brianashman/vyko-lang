@@ -61,3 +61,5 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+*.g4 linguist-language=ANTLR linguist-detectable -linguist-generated -linguist-vendored
