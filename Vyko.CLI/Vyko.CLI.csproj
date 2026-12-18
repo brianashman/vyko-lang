@@ -14,4 +14,8 @@
     <PackageReference Include="Antlr4BuildTasks" Version="13.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Vyko.Lang\Vyko.Lang.csproj" />
+  </ItemGroup>
+
 </Project>

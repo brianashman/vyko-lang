@@ -69,7 +69,7 @@ The intended project organization is:
 ```text
 Vyko.Lang/
 ├── Vyko.Lang/          # Language implementation
-│   ├── Grammars/       # ANTLR4 grammar definitions
+│   ├── G4/             # ANTLR4 grammar definitions
 │   └── Parsing/        # Parsing infrastructure
 ├── Vyko.Cli/           # Command-line interface
 └── Vyko.Lang.Tests/    # Automated tests
