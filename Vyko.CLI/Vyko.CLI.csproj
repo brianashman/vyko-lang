@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+	  
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,7 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Vyko.Lang\Vyko.Lang.csproj" />
+	  <ProjectReference Include="..\Vyko.Lang\Vyko.Lang.csproj" />
+	  <Antlr4 Include ="..\Vyko.Lang\G4\Vyko.g4" />
   </ItemGroup>
 
 </Project>

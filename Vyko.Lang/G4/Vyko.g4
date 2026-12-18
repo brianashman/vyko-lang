@@ -2,10 +2,4 @@ grammar Vyko;
 
 import IntegrityCommand;
 
-program
-    : variableDeclaration*
-    | integrityCommand
-     EOF;
-
-
-
+program : (variableDeclaration | integrityCommand)* EOF;
