@@ -6,7 +6,7 @@ namespace Vyko.Lang.Parsing
 	public class VykoParserService
 	{
 		//Temporary method to print the contents of a file in a boxed format for debugging purposes
-		private void PrintBoxedFileContents(string filePath, string content)
+		public void PrintBoxedFileContents(string filePath, string content)
 		{
 			Console.WriteLine();
 			var lines = content
@@ -32,21 +32,21 @@ namespace Vyko.Lang.Parsing
 		public VykoParser.ProgramContext Parse(string sourceFile)
 		{
 			string sourceText = File.ReadAllText(sourceFile);
-			PrintBoxedFileContents(sourceFile, sourceText);
 
 			var lexer = new VykoLexer(new AntlrInputStream(sourceText));
 			var tokens = new CommonTokenStream(lexer);
 			var parser = new VykoParser(tokens);
 
-			var tree = parser.program();
-
-			Console.WriteLine();
-
-			Console.WriteLine(tree.ToStringTree(parser));
-			Console.WriteLine($"Syntax errors: {parser.NumberOfSyntaxErrors}");
-
-			return tree;
-
+			return parser.program();
+		}
+		public void PrintTest(VykoParser.ProgramContext tree)
+		{
+			AstBuilder astBuilder = new();
+			foreach (var declaration in tree.variableDeclaration())
+			{
+				var statement = astBuilder.VisitVariableDeclaration(declaration);
+				Console.WriteLine(statement);
+			}
 		}
 	}
 }

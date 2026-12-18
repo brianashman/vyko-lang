@@ -2,4 +2,8 @@
 
 var service = new VykoParserService();
 
-service.Parse(@"E:\Test\test.vko");
+var tree = service.Parse(@"E:\Test\test.vko");
+service.PrintBoxedFileContents(@"E:\Test\test.vko", File.ReadAllText(@"E:\Test\test.vko"));
+
+Console.WriteLine("If nothing shows up under this line, the parsing failed or there are no variable declarations.");
+service.PrintTest(tree);

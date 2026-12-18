@@ -2,20 +2,20 @@ grammar IntegrityCommand;
 
 import Rules;
 
-integrityCommand: 'integrity' '{' statement '}';
+integrityCommand: 'integrity' ':' integrityMode '{' statement '}';
 
-statement 
-    : modeStatement createBaselineOptionsStatement?;
+integrityMode : ('createbaseline' | 'monitorbaseline');
 
-modeStatement : 'mode' '=' ('createbaseline' | 'monitorbaseline');
+statement : baselineOptions;
 
-createBaselineOptionsStatement : 'options' '{' subBaselineStatement+ '}';
-
-subBaselineStatement 
-    : sourcePathStatement
-    | storageProviderStatement
-    | outputPathStatement
-    | recursiveStatement;
+baselineOptions
+    : 
+    (
+        sourcePathStatement 
+        | storageProviderStatement
+        | outputPathStatement
+        | recursiveStatement
+    )*;
 
 recursiveStatement : 'recursive' '=' ('true' | 'false');
 sourcePathStatement : 'sourcePath' '=' pathValue;
@@ -25,13 +25,15 @@ outputPathStatement : 'outputPath' '=' pathValue;
 
 //local and filesystem represent the same concept('filesystem' in this case is an alias for 'local')
 storageProviderStatement 
-    : 'storage' '=' 
+    : 'storage'
+    '{'
     (
         'local' 
         | 'filesystem' 
         | 'console' 
         | 'azure' azureStorageProviderOptions
-    );
+    )
+    '}';
 
 //azure options
 azureStorageProviderOptions 
