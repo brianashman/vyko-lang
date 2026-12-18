@@ -8,6 +8,6 @@
 	<ItemGroup>
 		<PackageReference Include="Antlr4.Runtime.Standard" Version="4.13.1" />
 		<PackageReference Include="Antlr4BuildTasks" Version="13.0.0" />
-		<Antlr4 Include ="Syntax\Vyko.g4" />
+		<Antlr4 Include="Syntax\Vyko.g4" />
 	</ItemGroup>
 </Project>
