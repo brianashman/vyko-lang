@@ -18,6 +18,7 @@ expression
     | '(' expression ')'
     | NUMBER
     | IDENTIFIER
+    | STRING
     ;
 
 WS: [ \t\r\n]+ -> skip;
