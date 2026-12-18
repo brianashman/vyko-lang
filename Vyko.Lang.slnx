@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Vyko.CLI/Vyko.CLI.csproj" />
   <Project Path="Vyko.Lang/Vyko.Lang.csproj" />
 </Solution>
