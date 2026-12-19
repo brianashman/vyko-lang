@@ -1,145 +1,194 @@
 # Vyko.Lang
 
-**Vyko.Lang** is an experimental programming language project built with C# and ANTLR4.
-
-The project focuses on exploring programming language design, grammar development, parsing, semantic analysis, and interpretation.
-
-Vyko uses the `.vko` file extension for its source files.
+**Vyko.Lang** is an experimental C# programming-language implementation built with ANTLR4. Vyko source files use the `.vko` extension.
 
 > **Status:** Experimental / Early Development
 
-## Overview
+## Current Language Grammar
 
-Vyko.Lang began as an experiment in developing custom language syntax using ANTLR4 grammar files (`.g4`).
+A program is a sequence of variable declarations and integrity commands:
 
-The project aims to explore the fundamental components of programming language development, including lexical analysis, parsing, expression evaluation, variable management, and execution.
+```text
+program
+    : (variableDeclaration | integrityCommand)* EOF
+    ;
+```
 
-The language currently focuses on structured commands and configuration syntax, with plans to explore more general-purpose programming constructs.
+Whitespace is ignored. Identifiers start with a letter or underscore and may contain letters, digits, and underscores.
 
-## Features
+### Variable declarations
 
-The following capabilities are currently being explored:
+Declare a variable with `let`, an identifier, `=`, and an expression:
 
-- Custom syntax defined using ANTLR4
-- Structured commands and nested configuration blocks
-- Variable declarations and references
-- Arithmetic expressions and operator precedence
-- String and numeric literals
-- Optional configuration parameters
-- Storage-provider-specific configuration syntax
-- Modular grammar definitions
-- Custom `.vko` source files
+```text
+let source = "C:\Projects"
+let retryCount = 3
+let adjustedCount = retryCount + 2
+```
 
-**Note:** These features represent experimental grammar functionality. Parsing, validation, and execution support may be incomplete.
+Expressions support numeric literals, identifiers, strings, parentheses, and the following arithmetic operators:
 
-## Example Syntax
+```text
+let value = 10 * (2 + 3)
+```
+
+Operator precedence is defined by the ANTLR grammar. Multiplication and division are accepted alongside addition and subtraction.
+
+### Integrity commands
+
+Integrity commands use a colon before the mode and braces around the command body:
+
+```text
+integrity : createbaseline {
+    sourcePath: "C:\Projects"
+    recursive: true
+    storage: local outputPath: "C:\Baseline"
+}
+```
+
+The supported modes are:
+
+- `createbaseline`
+- `monitorbaseline`
+
+### Integrity options
+
+An integrity command body may contain variable declarations and integrity options in any order:
+
+| Option | Syntax | Values |
+|--------|--------|--------|
+| Source path | `sourcePath: <path>` | A string or `$<identifier>` |
+| Recursive | `recursive: <value>` | `true` or `false` |
+| Storage | `storage: <provider>` | `local`, `filesystem`, `console`, or `azure` |
+| Storage options | `storageOptions: <provider>` | Alias of `storage` syntax |
+
+A path variable is referenced with `$`:
 
 ```text
 let source = "C:\Projects"
 
-integrity {
-    mode = createbaseline
-
-    options {
-        sourcePath = $source
-        recursive = true
-        storage = local
-    }
+integrity : createbaseline {
+    sourcePath: $source
+    recursive: true
+    storage: console
 }
 ```
 
-This example demonstrates the intended syntax for variable references, structured commands, and configuration options.
+#### Local storage
 
-The syntax is subject to change as development progresses.
+Both `local` and `filesystem` select the local storage provider. An optional output path is declared directly after the provider:
+
+```text
+storage: local outputPath: "C:\Baseline"
+
+storage: filesystem outputPath: "C:\Baseline"
+```
+
+#### Azure storage
+
+Azure storage requires a brace-delimited options block. `storageAccount` and `containerName` may appear in either order:
+
+```text
+storage: azure {
+    storageAccount: "vykoaccount"
+    containerName: "baselines"
+}
+```
+
+#### Console storage
+
+Console storage has no additional options:
+
+```text
+storage: console
+```
+
+## Complete Example
+
+```text
+let source = "C:\Projects"
+
+integrity : createbaseline {
+    let label = "initial-baseline"
+    sourcePath: $source
+    recursive: true
+    storage: azure {
+        storageAccount: "vykoaccount"
+        containerName: "baselines"
+    }
+}
+
+integrity : monitorbaseline {
+    sourcePath: "C:\Projects"
+    recursive: false
+    storage: local outputPath: "C:\Baseline"
+}
+```
+
+> **Grammar detail:** `recursive` currently accepts only the literal `true` or `false`. It does not yet accept `$recursiveScan`, even though the general path-value rule is used only for `sourcePath`.
+
+## Parsing API
+
+`VykoParserService.Parse` reads a `.vko` file and returns an ANTLR parse tree:
+
+```csharp
+var service = new VykoParserService();
+VykoParser.ProgramContext tree = service.Parse("example.vko");
+```
+
+Parsing throws `InvalidOperationException` when the grammar reports syntax errors.
+
+The parser service also includes `PrintTest`, which builds and prints variable-declaration AST nodes found in the parse tree.
+
+## Project Structure
+
+```text
+Vyko.Lang/
+├── Vyko.Lang/
+│   ├── Syntax/          # ANTLR4 .g4 grammar files
+│   ├── Parsing/         # Parser service and AST builder
+│   └── AST/             # Expression and statement nodes
+├── Vyko.CLI/            # Command-line entry point
+├── Vyko.Lang.slnx       # Visual Studio solution
+├── LICENSE.txt
+└── README.md
+```
 
 ## Technology Stack
 
 | Component | Technology |
 |-----------|------------|
-| Implementation Language | C# |
-| Framework | .NET |
-| Parser Generator | ANTLR4 |
-| Grammar Format | `.g4` |
-| Source File Extension | `.vko` |
-
-## Project Structure
-
-The intended project organization is:
-
-```text
-Vyko.Lang/
-├── Vyko.Lang/          # Language implementation
-│   ├── G4/             # ANTLR4 grammar definitions
-│   └── Parsing/        # Parsing infrastructure
-├── Vyko.Cli/           # Command-line interface
-└── Vyko.Lang.Tests/    # Automated tests
-```
-
-The structure may evolve as the project develops.
-
-## Development Goals
-
-### Phase 1: Grammar Development
-
-- [x] Define basic command syntax
-- [x] Implement nested configuration grammar rules
-- [x] Define variable declaration syntax
-- [x] Define arithmetic expression syntax
-- [x] Explore modular grammar organization
-- [ ] Expand language syntax
-- [ ] Improve syntax error reporting
-
-### Phase 2: Parsing and Semantic Analysis
-
-- [ ] Develop parsing infrastructure
-- [ ] Implement variable resolution
-- [ ] Introduce symbol tables
-- [ ] Validate variable types and references
-- [ ] Detect duplicate or conflicting declarations
-- [ ] Implement semantic error reporting
-
-### Phase 3: Interpretation
-
-- [ ] Implement expression evaluation
-- [ ] Support variable assignment and retrieval
-- [ ] Interpret structured commands
-- [ ] Introduce execution contexts
-- [ ] Implement runtime error handling
-
-### Phase 4: Tooling
-
-- [ ] Develop a command-line interface
-- [ ] Support execution of `.vko` files
-- [ ] Add automated grammar tests
-- [ ] Explore syntax highlighting
-- [ ] Investigate language server support
-
-## Design Philosophy
-
-Vyko.Lang is developed with an emphasis on:
-
-**Learning through implementation**
-
-Language features are explored and implemented incrementally to develop a deeper understanding of parsing and programming language internals.
-
-**Modularity**
-
-Grammar definitions and language components should remain organized and independently maintainable.
-
-**Extensibility**
-
-The language should support the introduction of new syntax and functionality without requiring extensive redesign.
-
-**Clarity**
-
-Language syntax should remain understandable and predictable.
+| Implementation language | C# |
+| Framework | .NET 11 |
+| Parser generator | ANTLR4 |
+| Grammar format | `.g4` |
+| Source extension | `.vko` |
 
 ## Development Status
 
-Vyko.Lang is in early experimental development.
+- [x] ANTLR4 grammar split across modular `.g4` files
+- [x] Variable declarations and arithmetic expressions
+- [x] Integrity create/monitor command grammar
+- [x] Local, filesystem, console, and Azure storage grammar
+- [x] File parsing with syntax-error reporting
+- [ ] Expression evaluation and variable resolution
+- [ ] AST coverage for integrity commands
+- [ ] Symbol and type validation
+- [ ] Full command execution
+- [ ] Stable command-line workflow
+- [ ] Automated grammar tests
 
-The project is not currently intended for production use. Language syntax, features, and internal architecture may change without compatibility guarantees.
+Vyko.Lang is not intended for production use. Syntax and internal APIs may change.
+
+## Building
+
+Open `Vyko.Lang.slnx` in Visual Studio or build both projects from the repository root:
+
+```powershell
+dotnet build Vyko.Lang\Vyko.Lang.csproj
+dotnet build Vyko.CLI\Vyko.CLI.csproj
+```
 
 ## License
 
-A license has not yet been selected.
+This project is licensed under the MIT License. See [LICENSE.txt](LICENSE.txt).
