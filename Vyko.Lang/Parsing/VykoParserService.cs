@@ -37,7 +37,15 @@ namespace Vyko.Lang.Parsing
 			var tokens = new CommonTokenStream(lexer);
 			var parser = new VykoParser(tokens);
 
-			return parser.program();
+			var tree = parser.program();
+
+			if (parser.NumberOfSyntaxErrors > 0)
+			{
+				throw new InvalidOperationException(
+					$"Parsing failed with {parser.NumberOfSyntaxErrors} syntax error(s)."
+				);
+			}
+			return tree;
 		}
 		public void PrintTest(VykoParser.ProgramContext tree)
 		{

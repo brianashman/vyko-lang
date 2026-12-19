@@ -6,41 +6,39 @@ integrityCommand: 'integrity' ':' integrityMode '{' statement '}';
 
 integrityMode : ('createbaseline' | 'monitorbaseline');
 
-statement : baselineOptions;
+statement : (variableDeclaration | baselineOptions)*;
 
 baselineOptions
     : 
     (
         sourcePathStatement 
         | storageProviderStatement
-        | outputPathStatement
         | recursiveStatement
-    )*;
+    );
 
-recursiveStatement : 'recursive' '=' ('true' | 'false');
-sourcePathStatement : 'sourcePath' '=' pathValue;
-outputPathStatement : 'outputPath' '=' pathValue;
+recursiveStatement : 'recursive' ':' ('true' | 'false');
+sourcePathStatement : 'sourcePath' ':' pathValue;
+outputPathStatement : 'outputPath' ':' pathValue;
 
 //Storage
+storageProviderStatement 
+    : ('storage' | 'storageOptions') ':' storageProviderOptions;
 
 //local and filesystem represent the same concept('filesystem' in this case is an alias for 'local')
-storageProviderStatement 
-    : 'storage'
-    '{'
+storageProviderOptions :
     (
-        'local' 
-        | 'filesystem' 
+        'local' localStorageProviderOptions
+        | 'filesystem' localStorageProviderOptions
         | 'console' 
-        | 'azure' azureStorageProviderOptions
-    )
-    '}';
+        | 'azure' '{' azureStorageProviderOptions '}'
+    );
+
+//local options
+localStorageProviderOptions : outputPathStatement;
 
 //azure options
 azureStorageProviderOptions 
-    : 'azureOptions' 
-    '{' 
-        (azureStorageAccount azureContainerName) | (azureContainerName azureStorageAccount) 
-    '}';
+    : (azureStorageAccount azureContainerName) | (azureContainerName azureStorageAccount);
 
-azureStorageAccount : 'storageAccount' '=' STRING;
-azureContainerName : 'containerName' '=' STRING;
+azureStorageAccount : 'storageAccount' ':' STRING;
+azureContainerName : 'containerName' ':' STRING;
