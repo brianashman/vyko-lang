@@ -7,6 +7,7 @@ try
 	var tree = service.Parse(@"E:\Test\test.vko");
 
 	Console.WriteLine("If nothing shows up under this line, the parsing failed or there are no variable declarations.");
+	Console.WriteLine();
 	service.PrintTest(tree);
 }
 catch (InvalidOperationException ex)

@@ -53,7 +53,7 @@ namespace Vyko.Lang.Parsing
 			foreach (var declaration in tree.variableDeclaration())
 			{
 				var statement = astBuilder.VisitVariableDeclaration(declaration);
-				Console.WriteLine(statement);
+				Console.WriteLine("Statement: " + statement);
 			}
 		}
 	}
