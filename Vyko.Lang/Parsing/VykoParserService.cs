@@ -1,5 +1,7 @@
 ﻿using Antlr4.Runtime;
+using Antlr4.Runtime.Tree;
 using System.IO;
+using Vyko.Lang.AST.Statements;
 
 namespace Vyko.Lang.Parsing
 {
@@ -49,11 +51,26 @@ namespace Vyko.Lang.Parsing
 		}
 		public void PrintTest(VykoParser.ProgramContext tree)
 		{
-			AstBuilder astBuilder = new();
-			foreach (var declaration in tree.variableDeclaration())
+			Run(tree.children, new Interpreter());
+		}
+
+		private void Run(IList<IParseTree>? children, Interpreter interpreter)
+		{
+			foreach (var child in children ?? [])
 			{
-				var statement = astBuilder.VisitVariableDeclaration(declaration);
-				Console.WriteLine("Statement: " + statement);
+				if (child is VykoParser.VariableDeclarationContext declaration)
+				{
+					var statement = (VariableDeclarationNode)new AstBuilder().VisitVariableDeclaration(declaration);
+					var value = interpreter.Evaluate(statement.node);
+					interpreter.Variables[statement.identifier] = value;
+					Console.WriteLine($"{statement.identifier} = {value}");
+				}
+				else if (child is VykoParser.IntegrityCommandContext command)
+				{
+					// the block gets its own copy of the variables
+					var inner = new Interpreter { Variables = new(interpreter.Variables) };
+					Run(command.statement().children, inner);   // calls itself
+				}
 			}
 		}
 	}

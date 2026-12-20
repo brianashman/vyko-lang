@@ -23,7 +23,7 @@ expression
     | expression ('+' | '-') expression
     | '(' expression ')'
     | NUMBER
-    | IDENTIFIER
+    | '$' IDENTIFIER
     | STRING
     ;
 
