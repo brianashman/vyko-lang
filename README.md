@@ -39,7 +39,7 @@ Operator precedence is defined by the ANTLR grammar. Multiplication and division
 Integrity commands use a colon before the mode and braces around the command body:
 
 ```text
-integrity : createbaseline {
+integrity: createbaseline {
     sourcePath: "C:\Projects"
     recursive: true
     storage: local outputPath: "C:\Baseline"
@@ -67,7 +67,7 @@ A path variable is referenced with `$`:
 ```text
 let source = "C:\Projects"
 
-integrity : createbaseline {
+integrity: createbaseline {
     sourcePath: $source
     recursive: true
     storage: console
@@ -79,9 +79,13 @@ integrity : createbaseline {
 Both `local` and `filesystem` select the local storage provider. An optional output path is declared directly after the provider:
 
 ```text
-storage: local outputPath: "C:\Baseline"
+storage: local {
+    outputPath: "C:\Baseline"
+}
 
-storage: filesystem outputPath: "C:\Baseline"
+storage: filesystem {
+    outputPath: "C:\Baseline"
+}
 ```
 
 #### Azure storage
@@ -108,7 +112,7 @@ storage: console
 ```text
 let source = "C:\Projects"
 
-integrity : createbaseline {
+integrity: createbaseline {
     let label = "initial-baseline"
     sourcePath: $source
     recursive: true
@@ -118,10 +122,12 @@ integrity : createbaseline {
     }
 }
 
-integrity : monitorbaseline {
+integrity: monitorbaseline {
     sourcePath: "C:\Projects"
     recursive: false
-    storage: local outputPath: "C:\Baseline"
+    storage: local {
+        outputPath: "C:\Baseline"
+    }
 }
 ```
 
