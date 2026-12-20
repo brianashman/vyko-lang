@@ -8,7 +8,7 @@ namespace Vyko.Lang.Parsing
 	{
 		public override StatementNode VisitVariableDeclaration(VykoParser.VariableDeclarationContext context)
 		{
-			var identifier = context.IDENTIFIER().GetText();
+			var identifier = context.identifier().GetText();
 			var expressionNode = (ExpressionNode)Visit(context.expression());
 			return new VariableDeclarationNode(identifier, expressionNode);
 		}

@@ -27,8 +27,8 @@ storageProviderStatement
 //local and filesystem represent the same concept('filesystem' in this case is an alias for 'local')
 storageProviderOptions :
     (
-        'local' localStorageProviderOptions
-        | 'filesystem' localStorageProviderOptions
+        'local' '{' localStorageProviderOptions '}'
+        | 'filesystem' '{' localStorageProviderOptions '}'
         | 'console' 
         | 'azure' '{' azureStorageProviderOptions '}'
     );
